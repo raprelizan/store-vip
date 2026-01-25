@@ -1,4 +1,5 @@
 <?php
+use App\Services\Csrf;
 $title = 'Order Details';
 ob_start();
 ?>
@@ -11,6 +12,18 @@ ob_start();
   <p>Phone: <?= htmlspecialchars($order['phone']) ?></p>
   <p>Status: <?= htmlspecialchars($order['status']) ?></p>
   <p>Total: <?= number_format($order['total_price'], 2) ?> DZD</p>
+  <form method="post" action="/admin/orders/status">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Csrf::token()) ?>">
+    <input type="hidden" name="id" value="<?= (int)$order['id'] ?>">
+    <label>Update Status
+      <select name="status">
+        <?php foreach (['new', 'confirmed', 'shipped', 'cancelled'] as $status): ?>
+          <option value="<?= $status ?>" <?= $order['status'] === $status ? 'selected' : '' ?>><?= ucfirst($status) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <button class="button" type="submit">Save</button>
+  </form>
 <?php endif; ?>
 <?php
 $content = ob_get_clean();

@@ -11,6 +11,13 @@ ob_start();
     <div>
       <h1><?= htmlspecialchars($product['name']) ?></h1>
       <p><?= htmlspecialchars($product['description']) ?></p>
+      <?php if (!empty($images)): ?>
+        <div class="gallery">
+          <?php foreach ($images as $image): ?>
+            <img src="<?= htmlspecialchars($image['path']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
       <strong><?= number_format($product['price'], 2) ?> DZD</strong>
     </div>
     <form class="order-form" method="post" action="/order">

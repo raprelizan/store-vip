@@ -1,4 +1,5 @@
 <?php
+use App\Services\Csrf;
 $title = 'Edit Category';
 ob_start();
 ?>
@@ -6,7 +7,9 @@ ob_start();
   <p>Category not found.</p>
 <?php else: ?>
   <h1>Edit Category</h1>
-  <form method="post">
+  <form method="post" action="/admin/categories/update">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Csrf::token()) ?>">
+    <input type="hidden" name="id" value="<?= (int)$category['id'] ?>">
     <label>Name
       <input type="text" name="name" value="<?= htmlspecialchars($category['name']) ?>">
     </label>

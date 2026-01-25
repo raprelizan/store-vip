@@ -29,6 +29,21 @@ class OrderController
         View::render('admin.orders.show', compact('order'));
     }
 
+    public function updateStatus(): void
+    {
+        if (!\\App\\Services\\Csrf::check($_POST['csrf_token'] ?? null)) {
+            http_response_code(403);
+            echo 'Invalid CSRF token.';
+            exit;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        $status = trim($_POST['status'] ?? 'new');
+        $stmt = $this->pdo->prepare('UPDATE orders SET status = ? WHERE id = ?');
+        $stmt->execute([$status, $id]);
+        header('Location: /admin/orders/show?id=' . $id);
+    }
+
     public function print(): void
     {
         $id = (int)($_GET['id'] ?? 0);

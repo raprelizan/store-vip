@@ -15,3 +15,7 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); backgr
 .table { width: 100%; }
 .button { display: inline-block; padding: 10px 16px; background: var(--primary); color: white; border-radius: 8px; text-decoration: none; }
 .auth-card { max-width: 380px; margin: 80px auto; background: #fff; padding: 24px; border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+th, td { padding: 12px; border-bottom: 1px solid #eef1f6; text-align: left; }
+input, textarea, select { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccd; }
+form { display: grid; gap: 12px; }
