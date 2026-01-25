@@ -83,6 +83,11 @@ class InstallController
             $stmt->execute(['Administrator', $adminEmail, $passwordHash, 'admin']);
 
             require __DIR__ . '/../../../database/seeders/DatabaseSeeder.php';
+            require __DIR__ . '/../../../database/seeders/WilayaSeeder.php';
+            require __DIR__ . '/../../../database/seeders/CategorySeeder.php';
+            require __DIR__ . '/../../../database/seeders/ProductSeeder.php';
+            require __DIR__ . '/../../../database/seeders/PageSeeder.php';
+            require __DIR__ . '/../../../database/seeders/SettingsSeeder.php';
             $seeder = new \Database\Seeders\DatabaseSeeder($pdo);
             $seeder->run();
 
