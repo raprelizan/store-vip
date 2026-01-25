@@ -18,7 +18,16 @@ ob_start();
           <?php endforeach; ?>
         </div>
       <?php endif; ?>
-      <strong><?= number_format($product['price'], 2) ?> DZD</strong>
+      <div class="price-stack">
+        <?php if (!empty($product['original_price']) && $product['original_price'] > $product['price']): ?>
+          <span class="price-old"><?= number_format($product['original_price'], 2) ?> DZD</span>
+        <?php endif; ?>
+        <span class="price-current"><?= number_format($product['price'], 2) ?> DZD</span>
+        <?php if (!empty($product['original_price']) && $product['original_price'] > $product['price']): ?>
+          <?php $discount = round((1 - ($product['price'] / $product['original_price'])) * 100); ?>
+          <span class="price-badge">-<?= $discount ?>%</span>
+        <?php endif; ?>
+      </div>
     </div>
     <form class="order-form" method="post" action="/order">
       <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Csrf::token()) ?>">

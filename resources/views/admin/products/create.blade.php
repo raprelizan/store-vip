@@ -12,6 +12,9 @@ ob_start();
   <label>Description
     <textarea name="description"></textarea>
   </label>
+  <label>Original Price (optional)
+    <input type="number" name="original_price" step="0.01">
+  </label>
   <label>Price
     <input type="number" name="price" step="0.01">
   </label>

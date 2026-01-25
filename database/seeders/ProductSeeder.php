@@ -26,8 +26,9 @@ class ProductSeeder
         ];
 
         foreach ($products as $product) {
-            $stmt = $this->pdo->prepare('INSERT INTO products (category_id, name, description, price, stock_quantity, is_active, created_at) VALUES (?, ?, ?, ?, ?, 1, NOW())');
-            $stmt->execute([1, $product[0], $product[1], $product[2], $product[3]]);
+            $original = $product[2] * 1.2;
+            $stmt = $this->pdo->prepare('INSERT INTO products (category_id, name, description, original_price, price, stock_quantity, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, NOW())');
+            $stmt->execute([1, $product[0], $product[1], $original, $product[2], $product[3]]);
         }
     }
 }

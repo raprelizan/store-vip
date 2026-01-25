@@ -16,6 +16,9 @@ ob_start();
     <label>Description
       <textarea name="description"><?= htmlspecialchars($product['description']) ?></textarea>
     </label>
+    <label>Original Price (optional)
+      <input type="number" name="original_price" step="0.01" value="<?= htmlspecialchars($product['original_price'] ?? '') ?>">
+    </label>
     <label>Price
       <input type="number" name="price" step="0.01" value="<?= htmlspecialchars($product['price']) ?>">
     </label>

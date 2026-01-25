@@ -31,11 +31,12 @@ class ProductController
         $name = trim($_POST['name'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $price = (float)($_POST['price'] ?? 0);
+        $originalPrice = trim($_POST['original_price'] ?? '') !== '' ? (float)$_POST['original_price'] : null;
         $stock = (int)($_POST['stock_quantity'] ?? 0);
         $isActive = isset($_POST['is_active']) ? 1 : 0;
 
-        $stmt = $this->pdo->prepare('INSERT INTO products (category_id, name, description, price, stock_quantity, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())');
-        $stmt->execute([1, $name, $description, $price, $stock, $isActive]);
+        $stmt = $this->pdo->prepare('INSERT INTO products (category_id, name, description, original_price, price, stock_quantity, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())');
+        $stmt->execute([1, $name, $description, $originalPrice, $price, $stock, $isActive]);
 
         $productId = (int)$this->pdo->lastInsertId();
         $this->storeImages($productId, $_POST['images'] ?? '');
@@ -62,11 +63,12 @@ class ProductController
         $name = trim($_POST['name'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $price = (float)($_POST['price'] ?? 0);
+        $originalPrice = trim($_POST['original_price'] ?? '') !== '' ? (float)$_POST['original_price'] : null;
         $stock = (int)($_POST['stock_quantity'] ?? 0);
         $isActive = isset($_POST['is_active']) ? 1 : 0;
 
-        $stmt = $this->pdo->prepare('UPDATE products SET name = ?, description = ?, price = ?, stock_quantity = ?, is_active = ? WHERE id = ?');
-        $stmt->execute([$name, $description, $price, $stock, $isActive, $id]);
+        $stmt = $this->pdo->prepare('UPDATE products SET name = ?, description = ?, original_price = ?, price = ?, stock_quantity = ?, is_active = ? WHERE id = ?');
+        $stmt->execute([$name, $description, $originalPrice, $price, $stock, $isActive, $id]);
 
         $this->pdo->prepare('DELETE FROM product_images WHERE product_id = ?')->execute([$id]);
         $this->storeImages($id, $_POST['images'] ?? '');
@@ -86,7 +88,7 @@ class ProductController
 
     private function guardCsrf(): void
     {
-        if (!\\App\\Services\\Csrf::check($_POST['csrf_token'] ?? null)) {
+        if (!\App\Services\Csrf::check($_POST['csrf_token'] ?? null)) {
             http_response_code(403);
             echo 'Invalid CSRF token.';
             exit;

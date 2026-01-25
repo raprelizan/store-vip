@@ -34,7 +34,12 @@ ob_start();
       <div class="card">
         <h3><?= htmlspecialchars($product['name']) ?></h3>
         <p><?= htmlspecialchars($product['description']) ?></p>
-        <strong><?= number_format($product['price'], 2) ?> DZD</strong>
+        <div class="price-stack">
+          <?php if (!empty($product['original_price']) && $product['original_price'] > $product['price']): ?>
+            <span class="price-old"><?= number_format($product['original_price'], 2) ?> DZD</span>
+          <?php endif; ?>
+          <span class="price-current"><?= number_format($product['price'], 2) ?> DZD</span>
+        </div>
         <a class="button" href="/product?id=<?= (int)$product['id'] ?>">View</a>
       </div>
     <?php endforeach; ?>

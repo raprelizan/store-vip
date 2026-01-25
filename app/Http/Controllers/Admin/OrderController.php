@@ -31,7 +31,7 @@ class OrderController
 
     public function updateStatus(): void
     {
-        if (!\\App\\Services\\Csrf::check($_POST['csrf_token'] ?? null)) {
+        if (!\App\Services\Csrf::check($_POST['csrf_token'] ?? null)) {
             http_response_code(403);
             echo 'Invalid CSRF token.';
             exit;
