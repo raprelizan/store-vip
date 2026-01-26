@@ -13,7 +13,16 @@ ob_start();
     <input type="text" name="slug" placeholder="about-us">
   </label>
   <label>Content
-    <textarea name="content"></textarea>
+    <div class="rich-toolbar">
+      <button type="button" data-command="bold"><strong>B</strong></button>
+      <button type="button" data-command="italic"><em>I</em></button>
+      <button type="button" data-command="underline"><span>U</span></button>
+      <button type="button" data-command="insertUnorderedList">• List</button>
+      <button type="button" data-command="insertOrderedList">1. List</button>
+      <button type="button" data-command="createLink">Link</button>
+    </div>
+    <div class="rich-editor" data-target="page-content"></div>
+    <textarea name="content" id="page-content" hidden></textarea>
   </label>
   <button class="button" type="submit">Save</button>
 </form>

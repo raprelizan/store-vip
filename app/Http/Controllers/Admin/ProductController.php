@@ -37,8 +37,13 @@ class ProductController
         $stock = (int)($_POST['stock_quantity'] ?? 0);
         $isActive = isset($_POST['is_active']) ? 1 : 0;
 
-        $stmt = $this->pdo->prepare('INSERT INTO products (category_id, name, description, original_price, price, stock_quantity, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())');
-        $stmt->execute([$categoryId, $name, $description, $originalPrice, $price, $stock, $isActive]);
+        if ($this->hasOriginalPriceColumn()) {
+            $stmt = $this->pdo->prepare('INSERT INTO products (category_id, name, description, original_price, price, stock_quantity, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())');
+            $stmt->execute([$categoryId, $name, $description, $originalPrice, $price, $stock, $isActive]);
+        } else {
+            $stmt = $this->pdo->prepare('INSERT INTO products (category_id, name, description, price, stock_quantity, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())');
+            $stmt->execute([$categoryId, $name, $description, $price, $stock, $isActive]);
+        }
 
         $productId = (int)$this->pdo->lastInsertId();
         $this->storeImages($productId, $_POST['images'] ?? '');
@@ -72,8 +77,13 @@ class ProductController
         $stock = (int)($_POST['stock_quantity'] ?? 0);
         $isActive = isset($_POST['is_active']) ? 1 : 0;
 
-        $stmt = $this->pdo->prepare('UPDATE products SET category_id = ?, name = ?, description = ?, original_price = ?, price = ?, stock_quantity = ?, is_active = ? WHERE id = ?');
-        $stmt->execute([$categoryId, $name, $description, $originalPrice, $price, $stock, $isActive, $id]);
+        if ($this->hasOriginalPriceColumn()) {
+            $stmt = $this->pdo->prepare('UPDATE products SET category_id = ?, name = ?, description = ?, original_price = ?, price = ?, stock_quantity = ?, is_active = ? WHERE id = ?');
+            $stmt->execute([$categoryId, $name, $description, $originalPrice, $price, $stock, $isActive, $id]);
+        } else {
+            $stmt = $this->pdo->prepare('UPDATE products SET category_id = ?, name = ?, description = ?, price = ?, stock_quantity = ?, is_active = ? WHERE id = ?');
+            $stmt->execute([$categoryId, $name, $description, $price, $stock, $isActive, $id]);
+        }
 
         $this->pdo->prepare('DELETE FROM product_images WHERE product_id = ?')->execute([$id]);
         $this->storeImages($id, $_POST['images'] ?? '');
@@ -119,5 +129,17 @@ class ProductController
 
         $audit = new \App\Services\AuditService($this->pdo);
         $audit->log((int)$_SESSION['admin_id'], $action, $context);
+    }
+
+    private function hasOriginalPriceColumn(): bool
+    {
+        static $hasColumn = null;
+        if ($hasColumn !== null) {
+            return $hasColumn;
+        }
+
+        $stmt = $this->pdo->query("SHOW COLUMNS FROM products LIKE 'original_price'");
+        $hasColumn = $stmt && $stmt->fetch() ? true : false;
+        return $hasColumn;
     }
 }

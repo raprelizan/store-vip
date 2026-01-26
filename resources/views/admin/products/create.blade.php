@@ -18,7 +18,16 @@ ob_start();
     <input type="text" name="name">
   </label>
   <label>Description
-    <textarea name="description"></textarea>
+    <div class="rich-toolbar">
+      <button type="button" data-command="bold"><strong>B</strong></button>
+      <button type="button" data-command="italic"><em>I</em></button>
+      <button type="button" data-command="underline"><span>U</span></button>
+      <button type="button" data-command="insertUnorderedList">• List</button>
+      <button type="button" data-command="insertOrderedList">1. List</button>
+      <button type="button" data-command="createLink">Link</button>
+    </div>
+    <div class="rich-editor" data-target="product-description"></div>
+    <textarea name="description" id="product-description" hidden></textarea>
   </label>
   <label>Original Price (optional)
     <input type="number" name="original_price" step="0.01">
@@ -30,6 +39,7 @@ ob_start();
     <input type="number" name="stock_quantity">
   </label>
   <label>Images (one URL per line)
+    <small>First image is used as the main product image.</small>
     <textarea name="images"></textarea>
   </label>
   <label>

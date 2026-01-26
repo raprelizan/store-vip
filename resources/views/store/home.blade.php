@@ -1,6 +1,9 @@
 <?php
 $settings = $GLOBALS['app_config']['settings'] ?? [];
 $title = $settings['home_hero_title'] ?? 'Home';
+$customHomeHtml = $settings['home_custom_html'] ?? '';
+$customHomeCss = $settings['home_custom_css'] ?? '';
+$customHomeJs = $settings['home_custom_js'] ?? '';
 ob_start();
 ?>
 <section class="hero">
@@ -37,6 +40,9 @@ ob_start();
   <div class="grid">
     <?php foreach ($products as $product): ?>
       <div class="card">
+        <?php if (!empty($product['image_path'])): ?>
+          <img class="product-card-image" src="<?= htmlspecialchars($product['image_path']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
+        <?php endif; ?>
         <h3><?= htmlspecialchars($product['name']) ?></h3>
         <p><?= htmlspecialchars($product['description']) ?></p>
         <div class="price-stack">
@@ -50,6 +56,11 @@ ob_start();
     <?php endforeach; ?>
   </div>
 </section>
+<?php if (trim($customHomeHtml) !== ''): ?>
+  <section class="section">
+    <?= $customHomeHtml ?>
+  </section>
+<?php endif; ?>
 <?php
 $content = ob_get_clean();
 include __DIR__ . '/../layouts/store.blade.php';

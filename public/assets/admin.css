@@ -39,9 +39,17 @@ a { text-decoration: none; color: inherit; }
 table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
 th, td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; }
 th { background: #f8fafc; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+.table-responsive { width: 100%; overflow-x: auto; }
+.is-hidden { display: none; }
 input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 14px; }
 form { display: grid; gap: 12px; }
+label small { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
 .form-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.rich-toolbar { display: flex; flex-wrap: wrap; gap: 8px; background: #f8fafc; border: 1px solid var(--border); padding: 8px; border-radius: 12px; }
+.rich-toolbar button { border: 1px solid var(--border); background: white; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 600; }
+.rich-toolbar button:hover { border-color: #c7d2fe; }
+.rich-editor { min-height: 180px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: white; }
+.rich-editor:focus { outline: 2px solid #c7d2fe; }
 .chart-card { padding: 20px; display: grid; gap: 12px; }
 .chart { width: 100%; height: 200px; background: linear-gradient(180deg, rgba(37, 99, 235, 0.12), transparent); border-radius: 18px; border: 1px solid #e0e7ff; padding: 16px; }
 .chart svg { width: 100%; height: 100%; }
@@ -62,4 +70,12 @@ form { display: grid; gap: 12px; }
   .sidebar { position: fixed; left: 0; top: 0; z-index: 20; width: 240px; transform: translateX(-100%); }
   .sidebar-open .sidebar { transform: translateX(0); }
   .mobile-only { display: inline-flex; }
+}
+
+@media (max-width: 720px) {
+  table, thead, tbody, tr, th, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr { border-bottom: 1px solid var(--border); padding: 12px 0; }
+  td { border: none; padding: 6px 0; }
+  td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
 }

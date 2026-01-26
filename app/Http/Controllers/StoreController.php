@@ -18,14 +18,14 @@ class StoreController
     public function home(): void
     {
         $categories = $this->pdo->query('SELECT * FROM categories WHERE is_active = 1 ORDER BY name')->fetchAll();
-        $products = $this->pdo->query('SELECT * FROM products WHERE is_active = 1 ORDER BY created_at DESC LIMIT 8')->fetchAll();
+        $products = $this->pdo->query('SELECT products.*, (SELECT path FROM product_images WHERE product_id = products.id ORDER BY sort_order LIMIT 1) as image_path FROM products WHERE is_active = 1 ORDER BY created_at DESC LIMIT 8')->fetchAll();
 
         View::render('store.home', compact('categories', 'products'));
     }
 
     public function products(): void
     {
-        $products = $this->pdo->query('SELECT * FROM products WHERE is_active = 1 ORDER BY created_at DESC')->fetchAll();
+        $products = $this->pdo->query('SELECT products.*, (SELECT path FROM product_images WHERE product_id = products.id ORDER BY sort_order LIMIT 1) as image_path FROM products WHERE is_active = 1 ORDER BY created_at DESC')->fetchAll();
         View::render('store.products', compact('products'));
     }
 

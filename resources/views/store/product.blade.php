@@ -10,12 +10,18 @@ ob_start();
   <div class="product-detail">
     <div>
       <h1><?= htmlspecialchars($product['name']) ?></h1>
-      <p><?= htmlspecialchars($product['description']) ?></p>
+      <div class="product-description"><?= $product['description'] ?></div>
       <?php if (!empty($images)): ?>
-        <div class="gallery">
-          <?php foreach ($images as $image): ?>
-            <img src="<?= htmlspecialchars($image['path']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
-          <?php endforeach; ?>
+        <?php $featured = $images[0]; ?>
+        <div class="product-media">
+          <img class="product-hero" src="<?= htmlspecialchars($featured['path']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
+          <?php if (count($images) > 1): ?>
+            <div class="gallery">
+              <?php foreach (array_slice($images, 1) as $image): ?>
+                <img src="<?= htmlspecialchars($image['path']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
         </div>
       <?php endif; ?>
       <div class="price-stack">

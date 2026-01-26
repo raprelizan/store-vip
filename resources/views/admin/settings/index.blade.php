@@ -54,6 +54,18 @@ ob_start();
     </label>
   </div>
 
+  <h2>Homepage Builder</h2>
+  <p>Customize the homepage layout with your own HTML/CSS/JS blocks. This lets you build sections without editing code files.</p>
+  <label>Custom HTML (advanced)
+    <textarea name="home_custom_html" rows="8" placeholder="Paste custom HTML blocks here"><?= htmlspecialchars($settings['home_custom_html'] ?? '') ?></textarea>
+  </label>
+  <label>Custom CSS (advanced)
+    <textarea name="home_custom_css" rows="6" placeholder="Add styles for your custom blocks"><?= htmlspecialchars($settings['home_custom_css'] ?? '') ?></textarea>
+  </label>
+  <label>Custom JS (advanced)
+    <textarea name="home_custom_js" rows="6" placeholder="Add scripts for interactive sections"><?= htmlspecialchars($settings['home_custom_js'] ?? '') ?></textarea>
+  </label>
+
   <h2>Admin Dashboard</h2>
   <div class="grid two-columns">
     <label>Dashboard Title

@@ -24,7 +24,16 @@ ob_start();
       <input type="text" name="name" value="<?= htmlspecialchars($product['name']) ?>">
     </label>
     <label>Description
-      <textarea name="description"><?= htmlspecialchars($product['description']) ?></textarea>
+      <div class="rich-toolbar">
+        <button type="button" data-command="bold"><strong>B</strong></button>
+        <button type="button" data-command="italic"><em>I</em></button>
+        <button type="button" data-command="underline"><span>U</span></button>
+        <button type="button" data-command="insertUnorderedList">• List</button>
+        <button type="button" data-command="insertOrderedList">1. List</button>
+        <button type="button" data-command="createLink">Link</button>
+      </div>
+      <div class="rich-editor" data-target="product-description"><?= $product['description'] ?? '' ?></div>
+      <textarea name="description" id="product-description" hidden><?= htmlspecialchars($product['description'] ?? '') ?></textarea>
     </label>
     <label>Original Price (optional)
       <input type="number" name="original_price" step="0.01" value="<?= htmlspecialchars($product['original_price'] ?? '') ?>">
@@ -36,6 +45,7 @@ ob_start();
       <input type="number" name="stock_quantity" value="<?= (int)$product['stock_quantity'] ?>">
     </label>
     <label>Images (one URL per line)
+      <small>First image is used as the main product image.</small>
       <textarea name="images"><?php foreach ($images as $image) { echo htmlspecialchars($image['path']) . PHP_EOL; } ?></textarea>
     </label>
     <label>

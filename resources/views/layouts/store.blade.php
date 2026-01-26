@@ -28,6 +28,9 @@ $bodyEndScripts = array_filter($scripts, fn($script) => $script['placement'] ===
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/store.css">
+  <?php if (!empty($customHomeCss ?? '')): ?>
+    <style><?= $customHomeCss ?></style>
+  <?php endif; ?>
   <?php foreach ($headScripts as $script): ?>
     <?= $script['script'] ?>
   <?php endforeach; ?>
@@ -55,6 +58,9 @@ $bodyEndScripts = array_filter($scripts, fn($script) => $script['placement'] ===
   <?php foreach ($bodyEndScripts as $script): ?>
     <?= $script['script'] ?>
   <?php endforeach; ?>
+  <?php if (!empty($customHomeJs ?? '')): ?>
+    <script><?= $customHomeJs ?></script>
+  <?php endif; ?>
   <script src="/assets/store.js" defer></script>
 </body>
 </html>
