@@ -10,6 +10,16 @@ ob_start();
   <form method="post" action="/admin/products/update">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Csrf::token()) ?>">
     <input type="hidden" name="id" value="<?= (int)$product['id'] ?>">
+    <label>Category
+      <select name="category_id">
+        <option value="">Uncategorized</option>
+        <?php foreach ($categories as $category): ?>
+          <option value="<?= (int)$category['id'] ?>" <?= (int)$product['category_id'] === (int)$category['id'] ? 'selected' : '' ?>>
+            <?= htmlspecialchars($category['name']) ?>
+          </option>
+        <?php endforeach; ?>
+      </select>
+    </label>
     <label>Name
       <input type="text" name="name" value="<?= htmlspecialchars($product['name']) ?>">
     </label>

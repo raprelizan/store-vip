@@ -16,18 +16,20 @@ class ProductController
 
     public function index(): void
     {
-        $products = $this->pdo->query('SELECT * FROM products ORDER BY created_at DESC')->fetchAll();
+        $products = $this->pdo->query('SELECT products.*, categories.name as category_name FROM products LEFT JOIN categories ON products.category_id = categories.id ORDER BY products.created_at DESC')->fetchAll();
         View::render('admin.products.index', compact('products'));
     }
 
     public function create(): void
     {
-        View::render('admin.products.create');
+        $categories = $this->pdo->query('SELECT * FROM categories ORDER BY name')->fetchAll();
+        View::render('admin.products.create', compact('categories'));
     }
 
     public function store(): void
     {
         $this->guardCsrf();
+        $categoryId = (int)($_POST['category_id'] ?? 0) ?: null;
         $name = trim($_POST['name'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $price = (float)($_POST['price'] ?? 0);
@@ -36,10 +38,11 @@ class ProductController
         $isActive = isset($_POST['is_active']) ? 1 : 0;
 
         $stmt = $this->pdo->prepare('INSERT INTO products (category_id, name, description, original_price, price, stock_quantity, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())');
-        $stmt->execute([1, $name, $description, $originalPrice, $price, $stock, $isActive]);
+        $stmt->execute([$categoryId, $name, $description, $originalPrice, $price, $stock, $isActive]);
 
         $productId = (int)$this->pdo->lastInsertId();
         $this->storeImages($productId, $_POST['images'] ?? '');
+        $this->audit('product.create', 'Created product #' . $productId);
 
         header('Location: /admin/products');
     }
@@ -50,16 +53,18 @@ class ProductController
         $stmt = $this->pdo->prepare('SELECT * FROM products WHERE id = ?');
         $stmt->execute([$id]);
         $product = $stmt->fetch();
+        $categories = $this->pdo->query('SELECT * FROM categories ORDER BY name')->fetchAll();
         $imagesStmt = $this->pdo->prepare('SELECT * FROM product_images WHERE product_id = ? ORDER BY sort_order');
         $imagesStmt->execute([$id]);
         $images = $imagesStmt->fetchAll();
-        View::render('admin.products.edit', compact('product', 'images'));
+        View::render('admin.products.edit', compact('product', 'images', 'categories'));
     }
 
     public function update(): void
     {
         $this->guardCsrf();
         $id = (int)($_POST['id'] ?? 0);
+        $categoryId = (int)($_POST['category_id'] ?? 0) ?: null;
         $name = trim($_POST['name'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $price = (float)($_POST['price'] ?? 0);
@@ -67,12 +72,23 @@ class ProductController
         $stock = (int)($_POST['stock_quantity'] ?? 0);
         $isActive = isset($_POST['is_active']) ? 1 : 0;
 
-        $stmt = $this->pdo->prepare('UPDATE products SET name = ?, description = ?, original_price = ?, price = ?, stock_quantity = ?, is_active = ? WHERE id = ?');
-        $stmt->execute([$name, $description, $originalPrice, $price, $stock, $isActive, $id]);
+        $stmt = $this->pdo->prepare('UPDATE products SET category_id = ?, name = ?, description = ?, original_price = ?, price = ?, stock_quantity = ?, is_active = ? WHERE id = ?');
+        $stmt->execute([$categoryId, $name, $description, $originalPrice, $price, $stock, $isActive, $id]);
 
         $this->pdo->prepare('DELETE FROM product_images WHERE product_id = ?')->execute([$id]);
         $this->storeImages($id, $_POST['images'] ?? '');
+        $this->audit('product.update', 'Updated product #' . $id);
 
+        header('Location: /admin/products');
+    }
+
+    public function delete(): void
+    {
+        $this->guardCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        $this->pdo->prepare('DELETE FROM product_images WHERE product_id = ?')->execute([$id]);
+        $this->pdo->prepare('DELETE FROM products WHERE id = ?')->execute([$id]);
+        $this->audit('product.delete', 'Deleted product #' . $id);
         header('Location: /admin/products');
     }
 
@@ -93,5 +109,15 @@ class ProductController
             echo 'Invalid CSRF token.';
             exit;
         }
+    }
+
+    private function audit(string $action, string $context = ''): void
+    {
+        if (!isset($_SESSION['admin_id'])) {
+            return;
+        }
+
+        $audit = new \App\Services\AuditService($this->pdo);
+        $audit->log((int)$_SESSION['admin_id'], $action, $context);
     }
 }

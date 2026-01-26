@@ -41,6 +41,7 @@ class OrderController
         $status = trim($_POST['status'] ?? 'new');
         $stmt = $this->pdo->prepare('UPDATE orders SET status = ? WHERE id = ?');
         $stmt->execute([$status, $id]);
+        $this->audit('order.status', 'Updated order #' . $id . ' to ' . $status);
         header('Location: /admin/orders/show?id=' . $id);
     }
 
@@ -51,5 +52,15 @@ class OrderController
         $stmt->execute([$id]);
         $order = $stmt->fetch();
         View::render('admin.orders.print', compact('order'));
+    }
+
+    private function audit(string $action, string $context = ''): void
+    {
+        if (!isset($_SESSION['admin_id'])) {
+            return;
+        }
+
+        $audit = new \App\Services\AuditService($this->pdo);
+        $audit->log((int)$_SESSION['admin_id'], $action, $context);
     }
 }

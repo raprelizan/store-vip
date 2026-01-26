@@ -1,6 +1,7 @@
 <?php
 use App\Services\Csrf;
 $title = 'Admin Login';
+$hideSidebar = true;
 ob_start();
 ?>
 <div class="auth-card">

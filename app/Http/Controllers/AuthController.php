@@ -54,11 +54,17 @@ class AuthController
         }
 
         $_SESSION['admin_id'] = $user['id'];
+        $audit = new \App\Services\AuditService($this->pdo);
+        $audit->log((int)$user['id'], 'auth.login', 'Admin login');
         header('Location: /admin');
     }
 
     public function logout(): void
     {
+        if (isset($_SESSION['admin_id'])) {
+            $audit = new \App\Services\AuditService($this->pdo);
+            $audit->log((int)$_SESSION['admin_id'], 'auth.logout', 'Admin logout');
+        }
         unset($_SESSION['admin_id']);
         header('Location: /admin/login');
     }

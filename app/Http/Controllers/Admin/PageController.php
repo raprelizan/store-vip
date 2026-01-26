@@ -33,6 +33,7 @@ class PageController
         $content = trim($_POST['content'] ?? '');
         $stmt = $this->pdo->prepare('INSERT INTO pages (title, slug, content, created_at) VALUES (?, ?, ?, NOW())');
         $stmt->execute([$title, $slug, $content]);
+        $this->audit('page.create', 'Created page ' . $slug);
         header('Location: /admin/pages');
     }
 
@@ -54,6 +55,16 @@ class PageController
         $content = trim($_POST['content'] ?? '');
         $stmt = $this->pdo->prepare('UPDATE pages SET title = ?, slug = ?, content = ? WHERE id = ?');
         $stmt->execute([$title, $slug, $content, $id]);
+        $this->audit('page.update', 'Updated page #' . $id);
+        header('Location: /admin/pages');
+    }
+
+    public function delete(): void
+    {
+        $this->guardCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        $this->pdo->prepare('DELETE FROM pages WHERE id = ?')->execute([$id]);
+        $this->audit('page.delete', 'Deleted page #' . $id);
         header('Location: /admin/pages');
     }
 
@@ -64,5 +75,15 @@ class PageController
             echo 'Invalid CSRF token.';
             exit;
         }
+    }
+
+    private function audit(string $action, string $context = ''): void
+    {
+        if (!isset($_SESSION['admin_id'])) {
+            return;
+        }
+
+        $audit = new \App\Services\AuditService($this->pdo);
+        $audit->log((int)$_SESSION['admin_id'], $action, $context);
     }
 }

@@ -16,7 +16,11 @@ class SettingsController
 
     public function index(): void
     {
-        $settings = $this->pdo->query('SELECT * FROM settings')->fetchAll();
+        $rows = $this->pdo->query('SELECT setting_key, setting_value FROM settings')->fetchAll();
+        $settings = [];
+        foreach ($rows as $row) {
+            $settings[$row['setting_key']] = $row['setting_value'];
+        }
         View::render('admin.settings.index', compact('settings'));
     }
 
@@ -44,5 +48,53 @@ class SettingsController
         }
 
         header('Location: /admin/settings/shipping');
+    }
+
+    public function update(): void
+    {
+        if (!\App\Services\Csrf::check($_POST['csrf_token'] ?? null)) {
+            http_response_code(403);
+            echo 'Invalid CSRF token.';
+            exit;
+        }
+
+        $fields = [
+            'store_name',
+            'store_tagline',
+            'contact_phone',
+            'contact_email',
+            'contact_address',
+            'home_hero_title',
+            'home_hero_subtitle',
+            'home_primary_cta_text',
+            'home_primary_cta_link',
+            'home_secondary_cta_text',
+            'home_secondary_cta_link',
+            'home_categories_title',
+            'home_featured_title',
+            'dashboard_title',
+            'dashboard_subtitle',
+            'footer_note',
+        ];
+
+        $stmt = $this->pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
+        foreach ($fields as $field) {
+            $value = trim((string)($_POST[$field] ?? ''));
+            $stmt->execute([$field, $value]);
+        }
+
+        $this->audit('settings.update', 'Updated store settings');
+
+        header('Location: /admin/settings');
+    }
+
+    private function audit(string $action, string $context = ''): void
+    {
+        if (!isset($_SESSION['admin_id'])) {
+            return;
+        }
+
+        $audit = new \App\Services\AuditService($this->pdo);
+        $audit->log((int)$_SESSION['admin_id'], $action, $context);
     }
 }

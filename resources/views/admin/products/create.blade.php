@@ -6,6 +6,14 @@ ob_start();
 <h1>Create Product</h1>
 <form method="post" action="/admin/products/store">
   <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Csrf::token()) ?>">
+  <label>Category
+    <select name="category_id">
+      <option value="">Uncategorized</option>
+      <?php foreach ($categories as $category): ?>
+        <option value="<?= (int)$category['id'] ?>"><?= htmlspecialchars($category['name']) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </label>
   <label>Name
     <input type="text" name="name">
   </label>

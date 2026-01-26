@@ -1,22 +1,27 @@
 <?php
-$title = 'Home';
+$settings = $GLOBALS['app_config']['settings'] ?? [];
+$title = $settings['home_hero_title'] ?? 'Home';
 ob_start();
 ?>
 <section class="hero">
   <div class="hero-card">
     <div>
-      <h1>Order fast. Deliver smarter.</h1>
-      <p>Modern, lightweight storefront built for Algeria. Reliable shipping across all 58 wilayas with transparent delivery pricing.</p>
+      <h1><?= htmlspecialchars($settings['home_hero_title'] ?? 'Order fast. Deliver smarter.') ?></h1>
+      <p><?= htmlspecialchars($settings['home_hero_subtitle'] ?? 'Modern, lightweight storefront built for Algeria. Reliable shipping across all 58 wilayas with transparent delivery pricing.') ?></p>
     </div>
     <div class="hero-actions">
-      <a class="button" href="/products">Browse Products</a>
-      <a class="button outline" href="/page?slug=about">Learn More</a>
+      <a class="button" href="<?= htmlspecialchars($settings['home_primary_cta_link'] ?? '/products') ?>">
+        <?= htmlspecialchars($settings['home_primary_cta_text'] ?? 'Browse Products') ?>
+      </a>
+      <a class="button outline" href="<?= htmlspecialchars($settings['home_secondary_cta_link'] ?? '/page?slug=about') ?>">
+        <?= htmlspecialchars($settings['home_secondary_cta_text'] ?? 'Learn More') ?>
+      </a>
     </div>
   </div>
 </section>
 
 <section class="section">
-  <h2>Categories</h2>
+  <h2><?= htmlspecialchars($settings['home_categories_title'] ?? 'Categories') ?></h2>
   <div class="grid">
     <?php foreach ($categories as $category): ?>
       <div class="card">
@@ -28,7 +33,7 @@ ob_start();
 </section>
 
 <section class="section">
-  <h2>Featured Products</h2>
+  <h2><?= htmlspecialchars($settings['home_featured_title'] ?? 'Featured Products') ?></h2>
   <div class="grid">
     <?php foreach ($products as $product): ?>
       <div class="card">

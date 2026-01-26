@@ -31,6 +31,7 @@ class CategoryController
         $name = trim($_POST['name'] ?? '');
         $stmt = $this->pdo->prepare('INSERT INTO categories (name, is_active, created_at) VALUES (?, 1, NOW())');
         $stmt->execute([$name]);
+        $this->audit('category.create', 'Created category ' . $name);
         header('Location: /admin/categories');
     }
 
@@ -50,6 +51,16 @@ class CategoryController
         $name = trim($_POST['name'] ?? '');
         $stmt = $this->pdo->prepare('UPDATE categories SET name = ? WHERE id = ?');
         $stmt->execute([$name, $id]);
+        $this->audit('category.update', 'Updated category #' . $id);
+        header('Location: /admin/categories');
+    }
+
+    public function delete(): void
+    {
+        $this->guardCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        $this->pdo->prepare('DELETE FROM categories WHERE id = ?')->execute([$id]);
+        $this->audit('category.delete', 'Deleted category #' . $id);
         header('Location: /admin/categories');
     }
 
@@ -60,5 +71,15 @@ class CategoryController
             echo 'Invalid CSRF token.';
             exit;
         }
+    }
+
+    private function audit(string $action, string $context = ''): void
+    {
+        if (!isset($_SESSION['admin_id'])) {
+            return;
+        }
+
+        $audit = new \App\Services\AuditService($this->pdo);
+        $audit->log((int)$_SESSION['admin_id'], $action, $context);
     }
 }
