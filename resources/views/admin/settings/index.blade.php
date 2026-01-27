@@ -24,6 +24,14 @@ ob_start();
     <label>Footer Note
       <input type="text" name="footer_note" value="<?= htmlspecialchars($settings['footer_note'] ?? '') ?>">
     </label>
+    <label>Order Code Prefix
+      <input type="text" name="order_code_prefix" value="<?= htmlspecialchars($settings['order_code_prefix'] ?? '') ?>">
+      <small>Example: TH200</small>
+    </label>
+    <label>Order Code Padding
+      <input type="number" name="order_code_padding" min="1" max="12" value="<?= htmlspecialchars($settings['order_code_padding'] ?? '4') ?>">
+      <small>How many digits to pad (e.g. 4 = 0001).</small>
+    </label>
   </div>
 
   <h2>Homepage Content</h2>

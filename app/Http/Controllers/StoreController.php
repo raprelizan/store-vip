@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Csrf;
+use App\Support\OrderCode;
 use App\Support\View;
 use PDO;
 
@@ -92,9 +93,13 @@ class StoreController
     public function success(): void
     {
         $orderId = (int)($_GET['order'] ?? 0);
-        $stmt = $this->pdo->prepare('SELECT orders.*, products.name as product_name FROM orders JOIN products ON orders.product_id = products.id WHERE orders.id = ?');
+        $stmt = $this->pdo->prepare('SELECT orders.*, products.name as product_name, wilayas.name as wilaya_name FROM orders JOIN products ON orders.product_id = products.id JOIN wilayas ON orders.wilaya_id = wilayas.id WHERE orders.id = ?');
         $stmt->execute([$orderId]);
         $order = $stmt->fetch();
+        if ($order) {
+            $settings = $GLOBALS['app_config']['settings'] ?? [];
+            $order['order_code'] = OrderCode::format((int)$order['id'], $settings);
+        }
 
         View::render('store.order_success', compact('order'));
     }

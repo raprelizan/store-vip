@@ -83,6 +83,18 @@ label small { display: block; color: var(--muted); font-size: 12px; margin-top: 
 .table-actions { display: flex; gap: 8px; }
 .table-actions form { margin: 0; display: inline-flex; align-items: center; }
 .table-actions a { font-weight: 600; color: var(--primary); }
+.order-detail-card { display: grid; gap: 16px; }
+.order-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.order-detail-header h1 { margin: 0 0 6px; }
+.order-detail-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.order-total { font-size: 20px; font-weight: 700; color: #16a34a; }
+.order-status-pill { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: #eef2ff; color: #1f3a8a; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+.order-detail-actions { max-width: 420px; }
+.order-sheet { padding: 28px; display: grid; gap: 20px; }
+.order-sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+.order-sheet-body { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.order-sheet-section h3 { margin: 0 0 8px; }
+.order-sheet-total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 16px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--border); font-size: 18px; }
 .sidebar-collapsed .sidebar { transform: translateX(-100%); }
 .sidebar-collapsed .admin-layout { grid-template-columns: 0 1fr; }
 
@@ -100,4 +112,12 @@ label small { display: block; color: var(--muted); font-size: 12px; margin-top: 
   tr { border-bottom: 1px solid var(--border); padding: 12px 0; }
   td { border: none; padding: 6px 0; }
   td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+}
+
+@media print {
+  body { background: #ffffff; }
+  .sidebar, .admin-topbar, .admin-topbar-actions { display: none !important; }
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-content { padding: 0; }
+  .card { box-shadow: none; border: 1px solid #e5e7eb; }
 }

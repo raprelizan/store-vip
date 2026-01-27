@@ -78,6 +78,8 @@ class SettingsController
             'dashboard_title',
             'dashboard_subtitle',
             'footer_note',
+            'order_code_prefix',
+            'order_code_padding',
         ];
 
         $stmt = $this->pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');

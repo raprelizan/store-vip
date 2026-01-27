@@ -22,4 +22,6 @@ return [
     'dashboard_title' => 'Dashboard Overview',
     'dashboard_subtitle' => 'Track orders, visitors, and store performance.',
     'footer_note' => 'Fast ordering across Algeria',
+    'order_code_prefix' => 'TH200',
+    'order_code_padding' => '4',
 ];
