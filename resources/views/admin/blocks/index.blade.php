@@ -35,41 +35,7 @@ ob_start();
       </label>
     </div>
     <label>Content
-      <div class="rich-toolbar">
-        <select data-command="formatSelect">
-          <option value="p">Paragraph</option>
-          <option value="h1">Heading 1</option>
-          <option value="h2">Heading 2</option>
-          <option value="h3">Heading 3</option>
-        </select>
-        <button type="button" data-command="bold"><strong>B</strong></button>
-        <button type="button" data-command="italic"><em>I</em></button>
-        <button type="button" data-command="underline"><span>U</span></button>
-        <button type="button" data-command="strikeThrough">S</button>
-        <button type="button" data-command="inlineCode">{ }</button>
-        <button type="button" data-command="clearFormatting">Clear</button>
-        <button type="button" data-command="insertUnorderedList">• List</button>
-        <button type="button" data-command="insertOrderedList">1. List</button>
-        <button type="button" data-command="insertHTML" data-html="<input type='checkbox' disabled> ">Checklist</button>
-        <button type="button" data-command="createLink">Link</button>
-        <button type="button" data-command="editLink">Edit Link</button>
-        <button type="button" data-command="linkTarget">New Tab</button>
-        <button type="button" data-command="unlink">Unlink</button>
-        <button type="button" data-command="formatBlockquote">Quote</button>
-        <button type="button" data-command="highlight">Highlight</button>
-        <button type="button" data-command="alignLeft">Left</button>
-        <button type="button" data-command="alignCenter">Center</button>
-        <button type="button" data-command="alignRight">Right</button>
-        <button type="button" data-command="alignJustify">Justify</button>
-        <button type="button" data-command="insertImage">Image</button>
-        <button type="button" data-command="imageLeft">Img Left</button>
-        <button type="button" data-command="imageCenter">Img Center</button>
-        <button type="button" data-command="imageRight">Img Right</button>
-        <button type="button" data-command="imageResize">Img Size</button>
-        <button type="button" data-command="removeImage">Remove Img</button>
-      </div>
-      <div class="rich-editor" data-target="block-content" contenteditable="true" dir="auto"></div>
-      <textarea name="content" id="block-content" hidden></textarea>
+      <textarea name="content" id="block-content" class="froala-editor"></textarea>
     </label>
     <label>
       <input type="checkbox" name="is_active" checked>
@@ -110,41 +76,7 @@ ob_start();
           </label>
         </div>
         <label>Content
-          <div class="rich-toolbar">
-            <select data-command="formatSelect">
-              <option value="p">Paragraph</option>
-              <option value="h1">Heading 1</option>
-              <option value="h2">Heading 2</option>
-              <option value="h3">Heading 3</option>
-            </select>
-            <button type="button" data-command="bold"><strong>B</strong></button>
-            <button type="button" data-command="italic"><em>I</em></button>
-            <button type="button" data-command="underline"><span>U</span></button>
-            <button type="button" data-command="strikeThrough">S</button>
-            <button type="button" data-command="inlineCode">{ }</button>
-            <button type="button" data-command="clearFormatting">Clear</button>
-            <button type="button" data-command="insertUnorderedList">• List</button>
-            <button type="button" data-command="insertOrderedList">1. List</button>
-            <button type="button" data-command="insertHTML" data-html="<input type='checkbox' disabled> ">Checklist</button>
-            <button type="button" data-command="createLink">Link</button>
-            <button type="button" data-command="editLink">Edit Link</button>
-            <button type="button" data-command="linkTarget">New Tab</button>
-            <button type="button" data-command="unlink">Unlink</button>
-            <button type="button" data-command="formatBlockquote">Quote</button>
-            <button type="button" data-command="highlight">Highlight</button>
-            <button type="button" data-command="alignLeft">Left</button>
-            <button type="button" data-command="alignCenter">Center</button>
-            <button type="button" data-command="alignRight">Right</button>
-            <button type="button" data-command="alignJustify">Justify</button>
-            <button type="button" data-command="insertImage">Image</button>
-            <button type="button" data-command="imageLeft">Img Left</button>
-            <button type="button" data-command="imageCenter">Img Center</button>
-            <button type="button" data-command="imageRight">Img Right</button>
-            <button type="button" data-command="imageResize">Img Size</button>
-            <button type="button" data-command="removeImage">Remove Img</button>
-          </div>
-          <div class="rich-editor" data-target="block-content-<?= (int)$block['id'] ?>" contenteditable="true" dir="auto"><?= $block['content'] ?></div>
-          <textarea name="content" id="block-content-<?= (int)$block['id'] ?>" hidden><?= htmlspecialchars($block['content']) ?></textarea>
+          <textarea name="content" id="block-content-<?= (int)$block['id'] ?>" class="froala-editor"><?= htmlspecialchars($block['content']) ?></textarea>
         </label>
         <label>
           <input type="checkbox" name="is_active" <?= $block['is_active'] ? 'checked' : '' ?>>

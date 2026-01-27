@@ -32,195 +32,36 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const applyAlignmentToSelection = (value) => {
-    document.execCommand('justify' + value, false, null);
-  };
+  const froalaInstances = new Map();
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
-  document.querySelectorAll('.rich-editor').forEach((editor) => {
-    const targetId = editor.dataset.target;
-    const target = document.getElementById(targetId);
-    if (!target) return;
-
-    const toolbar = editor.previousElementSibling;
-    if (toolbar && toolbar.classList.contains('rich-toolbar')) {
-      toolbar.addEventListener('click', (event) => {
-        const button = event.target.closest('button[data-command]');
-        if (!button) return;
-        const command = button.dataset.command;
-        if (command === 'createLink') {
-          const url = window.prompt('Enter link URL');
-          if (url) {
-            document.execCommand('createLink', false, url);
-          }
-          return;
-        }
-        if (command === 'editLink') {
-          const selection = window.getSelection();
-          const link = selection?.anchorNode?.parentElement?.closest('a');
-          if (link) {
-            const url = window.prompt('Update link URL', link.getAttribute('href') || '');
-            if (url !== null) {
-              link.setAttribute('href', url);
-            }
-          }
-          return;
-        }
-        if (command === 'unlink') {
-          document.execCommand('unlink', false, null);
-          return;
-        }
-        if (command === 'linkTarget') {
-          const selection = window.getSelection();
-          const link = selection?.anchorNode?.parentElement?.closest('a');
-          if (link) {
-            link.setAttribute('target', '_blank');
-            link.setAttribute('rel', 'noopener noreferrer');
-          }
-          return;
-        }
-        if (command === 'clearFormatting') {
-          document.execCommand('removeFormat', false, null);
-          return;
-        }
-        if (command === 'inlineCode') {
-          document.execCommand('insertHTML', false, '<code>' + window.getSelection()?.toString() + '</code>');
-          return;
-        }
-        if (command === 'highlight') {
-          document.execCommand('hiliteColor', false, '#fff2a8');
-          return;
-        }
-        if (command === 'formatH1') {
-          document.execCommand('formatBlock', false, 'h1');
-          return;
-        }
-        if (command === 'formatH2') {
-          document.execCommand('formatBlock', false, 'h2');
-          return;
-        }
-        if (command === 'formatH3') {
-          document.execCommand('formatBlock', false, 'h3');
-          return;
-        }
-        if (command === 'formatP') {
-          document.execCommand('formatBlock', false, 'p');
-          return;
-        }
-        if (command === 'alignLeft') {
-          applyAlignmentToSelection('Left');
-          return;
-        }
-        if (command === 'alignCenter') {
-          applyAlignmentToSelection('Center');
-          return;
-        }
-        if (command === 'alignRight') {
-          applyAlignmentToSelection('Right');
-          return;
-        }
-        if (command === 'alignJustify') {
-          applyAlignmentToSelection('Full');
-          return;
-        }
-        if (command === 'imageLeft' || command === 'imageCenter' || command === 'imageRight') {
-          const selection = window.getSelection();
-          const image = selection?.anchorNode?.parentElement?.closest('img');
-          if (image) {
-            image.classList.remove('img-left', 'img-center', 'img-right');
-            image.classList.add(command === 'imageLeft' ? 'img-left' : command === 'imageCenter' ? 'img-center' : 'img-right');
-          }
-          return;
-        }
-        if (command === 'imageResize') {
-          const selection = window.getSelection();
-          const image = selection?.anchorNode?.parentElement?.closest('img');
-          if (image) {
-            const width = window.prompt('Image width (e.g. 50% or 300px)', image.style.width || '100%');
-            if (width !== null) {
-              image.style.width = width;
-            }
-          }
-          return;
-        }
-        if (command === 'removeImage') {
-          const selection = window.getSelection();
-          const image = selection?.anchorNode?.parentElement?.closest('img');
-          if (image) {
-            image.remove();
-          }
-          return;
-        }
-        if (command === 'insertImage') {
-          editor.focus();
-          const fileInput = document.createElement('input');
-          fileInput.type = 'file';
-          fileInput.accept = 'image/*';
-          fileInput.addEventListener('change', async () => {
-            const file = fileInput.files[0];
-            if (!file) return;
-
-            const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
-            const formData = new FormData();
-            formData.append('file', file);
-            formData.append('csrf_token', token);
-
-            try {
-              const response = await fetch('/admin/media/upload', {
-                method: 'POST',
-                body: formData,
-              });
-              const data = await response.json();
-              if (data.path) {
-                document.execCommand('insertImage', false, data.path);
-              } else {
-                window.alert(data.error || 'Upload failed.');
-              }
-            } catch (error) {
-              window.alert('Upload failed.');
-            }
-          });
-          fileInput.click();
-          return;
-        }
-        if (command === 'insertHTML' && button.dataset.html) {
-          document.execCommand('insertHTML', false, button.dataset.html);
-          return;
-        }
-        if (command === 'formatBlockquote') {
-          document.execCommand('formatBlock', false, 'blockquote');
-          return;
-        }
-        document.execCommand(command, false, null);
+  if (window.FroalaEditor) {
+    document.querySelectorAll('textarea.froala-editor').forEach((textarea) => {
+      const editor = new FroalaEditor(textarea, {
+        heightMin: 260,
+        direction: 'rtl',
+        toolbarSticky: false,
+        linkAlwaysBlank: true,
+        imageUploadURL: '/admin/media/upload',
+        imageUploadParams: { csrf_token: csrfToken },
+        imageUploadMethod: 'POST',
+        imageAllowedTypes: ['jpeg', 'jpg', 'png', 'gif', 'webp'],
       });
-
-      const select = toolbar.querySelector('select[data-command="formatSelect"]');
-      if (select) {
-        select.addEventListener('change', () => {
-          const value = select.value;
-          const commandMap = { h1: 'formatH1', h2: 'formatH2', h3: 'formatH3', p: 'formatP' };
-          const cmd = commandMap[value] || 'formatP';
-          if (cmd === 'formatH1') document.execCommand('formatBlock', false, 'h1');
-          if (cmd === 'formatH2') document.execCommand('formatBlock', false, 'h2');
-          if (cmd === 'formatH3') document.execCommand('formatBlock', false, 'h3');
-          if (cmd === 'formatP') document.execCommand('formatBlock', false, 'p');
-        });
-      }
-    }
-
-    const form = editor.closest('form');
-    if (form) {
-      form.addEventListener('submit', () => {
-        target.value = editor.innerHTML;
+      froalaInstances.set(textarea, editor);
+      editor.events.on('contentChanged', () => {
+        textarea.dispatchEvent(new Event('froala:contentChanged'));
       });
-    }
-  });
+    });
+  }
 
   const updateProductPreview = (form) => {
     const title = form.querySelector('input[name="name"]')?.value || 'Product title';
     const price = form.querySelector('input[name="price"]')?.value || '0.00';
     const original = form.querySelector('input[name="original_price"]')?.value || '';
     const stock = form.querySelector('input[name="stock_quantity"]')?.value || '0';
-    const description = form.querySelector('.rich-editor[data-target="product-description"]')?.innerHTML || '';
+    const descriptionField = form.querySelector('textarea[name="description"]');
+    const descriptionEditor = descriptionField ? froalaInstances.get(descriptionField) : null;
+    const description = descriptionEditor ? descriptionEditor.html.get() : (descriptionField?.value || '');
     const preview = form.parentElement?.querySelector('.preview-panel');
     if (!preview) return;
 
@@ -329,7 +170,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const updatePagePreview = (form) => {
     const title = form.querySelector('input[name="title"]')?.value || 'Page title';
-    const description = form.querySelector('.rich-editor[data-target="page-content"]')?.innerHTML || '';
+    const contentField = form.querySelector('textarea[name="content"]');
+    const contentEditor = contentField ? froalaInstances.get(contentField) : null;
+    const description = contentEditor ? contentEditor.html.get() : (contentField?.value || '');
     const preview = form.parentElement?.querySelector('.preview-panel');
     if (!preview) return;
     preview.querySelector('[data-preview-title]').textContent = title;
@@ -338,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('.editor-form').forEach((form) => {
     const isProduct = form.querySelector('input[name="price"]');
-    const isPage = form.querySelector('input[name="title"]') && form.querySelector('.rich-editor[data-target="page-content"]');
+    const isPage = form.querySelector('input[name="title"]') && form.querySelector('textarea[name="content"]');
 
     const handler = () => {
       if (isProduct) updateProductPreview(form);
@@ -348,9 +191,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('input', handler);
     form.addEventListener('change', handler);
-    const editor = form.querySelector('.rich-editor');
+    const editor = form.querySelector('textarea.froala-editor');
     if (editor) {
-      editor.addEventListener('keyup', handler);
+      editor.addEventListener('froala:contentChanged', handler);
     }
     handler();
   });

@@ -36,6 +36,7 @@ class MediaController
         }
 
         header('Content-Type: application/json');
-        echo json_encode(['path' => '/uploads/' . $filename]);
+        $path = '/uploads/' . $filename;
+        echo json_encode(['path' => $path, 'link' => $path]);
     }
 }

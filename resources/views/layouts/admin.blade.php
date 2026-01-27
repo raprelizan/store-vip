@@ -13,6 +13,7 @@ $hideSidebar = $hideSidebar ?? false;
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/froala-editor@4.1.4/css/froala_editor.pkgd.min.css">
   <link rel="stylesheet" href="/assets/admin.css">
 </head>
 <body class="<?= $hideSidebar ? 'admin-auth' : '' ?>">
@@ -58,6 +59,7 @@ $hideSidebar = $hideSidebar ?? false;
       <?= $content ?? '' ?>
     </section>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/froala-editor@4.1.4/js/froala_editor.pkgd.min.js"></script>
   <script src="/assets/admin.js" defer></script>
 </body>
 </html>
