@@ -119,8 +119,12 @@ class StoreController
             $params[] = $slug;
         }
         $sql .= ' ORDER BY sort_order ASC, created_at DESC';
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->fetchAll();
+        try {
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetchAll();
+        } catch (\PDOException $e) {
+            return [];
+        }
     }
 }
