@@ -12,6 +12,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
 a { text-decoration: none; color: inherit; }
+.muted { color: var(--muted); font-size: 13px; }
 .admin-layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
 .admin-layout--auth { grid-template-columns: 1fr; }
 .sidebar { background: var(--surface); padding: 20px; border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; transition: transform 0.2s ease; }
@@ -50,6 +51,7 @@ label small { display: block; color: var(--muted); font-size: 12px; margin-top: 
 .rich-toolbar button:hover { border-color: #c7d2fe; }
 .rich-editor { min-height: 180px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: white; }
 .rich-editor:focus { outline: 2px solid #c7d2fe; }
+.rich-editor img { max-width: 100%; height: auto; border-radius: 12px; margin-top: 8px; }
 .chart-card { padding: 20px; display: grid; gap: 12px; }
 .chart { width: 100%; height: 200px; background: linear-gradient(180deg, rgba(37, 99, 235, 0.12), transparent); border-radius: 18px; border: 1px solid #e0e7ff; padding: 16px; }
 .chart svg { width: 100%; height: 100%; }

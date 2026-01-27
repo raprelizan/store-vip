@@ -23,7 +23,8 @@ class ProductController
     public function create(): void
     {
         $categories = $this->pdo->query('SELECT * FROM categories ORDER BY name')->fetchAll();
-        View::render('admin.products.create', compact('categories'));
+        $hasOriginalPrice = $this->hasOriginalPriceColumn();
+        View::render('admin.products.create', compact('categories', 'hasOriginalPrice'));
     }
 
     public function store(): void
@@ -46,7 +47,8 @@ class ProductController
         }
 
         $productId = (int)$this->pdo->lastInsertId();
-        $this->storeImages($productId, $_POST['images'] ?? '');
+        $order = $this->storeUploadedImages($productId, $_FILES['media_files'] ?? null);
+        $this->storeImages($productId, $_POST['images'] ?? '', $order);
         $this->audit('product.create', 'Created product #' . $productId);
 
         header('Location: /admin/products');
@@ -59,10 +61,11 @@ class ProductController
         $stmt->execute([$id]);
         $product = $stmt->fetch();
         $categories = $this->pdo->query('SELECT * FROM categories ORDER BY name')->fetchAll();
+        $hasOriginalPrice = $this->hasOriginalPriceColumn();
         $imagesStmt = $this->pdo->prepare('SELECT * FROM product_images WHERE product_id = ? ORDER BY sort_order');
         $imagesStmt->execute([$id]);
         $images = $imagesStmt->fetchAll();
-        View::render('admin.products.edit', compact('product', 'images', 'categories'));
+        View::render('admin.products.edit', compact('product', 'images', 'categories', 'hasOriginalPrice'));
     }
 
     public function update(): void
@@ -86,7 +89,8 @@ class ProductController
         }
 
         $this->pdo->prepare('DELETE FROM product_images WHERE product_id = ?')->execute([$id]);
-        $this->storeImages($id, $_POST['images'] ?? '');
+        $order = $this->storeUploadedImages($id, $_FILES['media_files'] ?? null);
+        $this->storeImages($id, $_POST['images'] ?? '', $order);
         $this->audit('product.update', 'Updated product #' . $id);
 
         header('Location: /admin/products');
@@ -102,14 +106,14 @@ class ProductController
         header('Location: /admin/products');
     }
 
-    private function storeImages(int $productId, string $rawImages): void
+    private function storeImages(int $productId, string $rawImages, int $order = 0): int
     {
         $lines = array_filter(array_map('trim', preg_split('/\\r?\\n/', $rawImages)));
-        $order = 0;
         foreach ($lines as $path) {
             $stmt = $this->pdo->prepare('INSERT INTO product_images (product_id, path, sort_order, created_at) VALUES (?, ?, ?, NOW())');
             $stmt->execute([$productId, $path, $order++]);
         }
+        return $order;
     }
 
     private function guardCsrf(): void
@@ -129,6 +133,43 @@ class ProductController
 
         $audit = new \App\Services\AuditService($this->pdo);
         $audit->log((int)$_SESSION['admin_id'], $action, $context);
+    }
+
+    private function storeUploadedImages(int $productId, ?array $files): int
+    {
+        if (!$files || empty($files['name'])) {
+            return 0;
+        }
+
+        $uploadDir = __DIR__ . '/../../../../public/uploads';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $order = 0;
+        foreach ($files['name'] as $index => $name) {
+            if (($files['error'][$index] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                continue;
+            }
+
+            $tmpName = $files['tmp_name'][$index] ?? '';
+            if ($tmpName === '') {
+                continue;
+            }
+
+            $safeName = \App\Services\ImageService::sanitizeFilename((string)$name);
+            $filename = uniqid('product_', true) . '_' . $safeName;
+            $destination = $uploadDir . '/' . $filename;
+            if (!move_uploaded_file($tmpName, $destination)) {
+                continue;
+            }
+
+            $path = '/uploads/' . $filename;
+            $stmt = $this->pdo->prepare('INSERT INTO product_images (product_id, path, sort_order, created_at) VALUES (?, ?, ?, NOW())');
+            $stmt->execute([$productId, $path, $order++]);
+        }
+
+        return $order;
     }
 
     private function hasOriginalPriceColumn(): bool

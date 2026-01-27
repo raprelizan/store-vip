@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ScriptController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\BlockController;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\EnsureAdmin;
 
@@ -45,9 +47,17 @@ $router->post('/admin/settings/update', [SettingsController::class, 'update'], [
 $router->get('/admin/settings/shipping', [SettingsController::class, 'shipping'], [EnsureInstalled::class, EnsureAdmin::class]);
 $router->post('/admin/settings/shipping', [SettingsController::class, 'updateShipping'], [EnsureInstalled::class, EnsureAdmin::class]);
 $router->get('/admin/scripts', [ScriptController::class, 'index'], [EnsureInstalled::class, EnsureAdmin::class]);
+$router->get('/admin/blocks', [BlockController::class, 'index'], [EnsureInstalled::class, EnsureAdmin::class]);
+$router->post('/admin/blocks/store', [BlockController::class, 'store'], [EnsureInstalled::class, EnsureAdmin::class]);
+$router->post('/admin/blocks/update', [BlockController::class, 'update'], [EnsureInstalled::class, EnsureAdmin::class]);
+$router->post('/admin/blocks/delete', [BlockController::class, 'delete'], [EnsureInstalled::class, EnsureAdmin::class]);
 $router->post('/admin/scripts/store', [ScriptController::class, 'store'], [EnsureInstalled::class, EnsureAdmin::class]);
 $router->post('/admin/scripts/update', [ScriptController::class, 'update'], [EnsureInstalled::class, EnsureAdmin::class]);
 $router->post('/admin/scripts/delete', [ScriptController::class, 'delete'], [EnsureInstalled::class, EnsureAdmin::class]);
 $router->get('/admin/users', [UserController::class, 'index'], [EnsureInstalled::class, EnsureAdmin::class]);
+$router->post('/admin/users/store', [UserController::class, 'store'], [EnsureInstalled::class, EnsureAdmin::class]);
 $router->post('/admin/users/role', [UserController::class, 'updateRole'], [EnsureInstalled::class, EnsureAdmin::class]);
+$router->post('/admin/users/password', [UserController::class, 'resetPassword'], [EnsureInstalled::class, EnsureAdmin::class]);
+$router->post('/admin/users/delete', [UserController::class, 'delete'], [EnsureInstalled::class, EnsureAdmin::class]);
 $router->get('/admin/audit', [AuditLogController::class, 'index'], [EnsureInstalled::class, EnsureAdmin::class]);
+$router->post('/admin/media/upload', [MediaController::class, 'upload'], [EnsureInstalled::class, EnsureAdmin::class]);

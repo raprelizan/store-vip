@@ -2,11 +2,18 @@
 use App\Services\Csrf;
 $title = $product ? $product['name'] : 'Product';
 $bodyAttributes = $product ? 'data-base-price=\"' . htmlspecialchars((string)$product['price']) . '\"' : '';
+$topBlocks = array_filter($blocks ?? [], fn($block) => ($block['position'] ?? 'bottom') === 'top');
+$bottomBlocks = array_filter($blocks ?? [], fn($block) => ($block['position'] ?? 'bottom') === 'bottom');
 ob_start();
 ?>
 <?php if (!$product): ?>
   <p>Product not found.</p>
 <?php else: ?>
+  <?php foreach ($topBlocks as $block): ?>
+    <section class="section">
+      <?= $block['content'] ?>
+    </section>
+  <?php endforeach; ?>
   <div class="product-detail">
     <div>
       <h1><?= htmlspecialchars($product['name']) ?></h1>
@@ -60,6 +67,11 @@ ob_start();
       <button class="button" type="submit">Submit Order</button>
     </form>
   </div>
+  <?php foreach ($bottomBlocks as $block): ?>
+    <section class="section">
+      <?= $block['content'] ?>
+    </section>
+  <?php endforeach; ?>
 <?php endif; ?>
 <?php
 $content = ob_get_clean();

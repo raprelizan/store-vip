@@ -24,8 +24,9 @@ ob_start();
       <button type="button" data-command="insertUnorderedList">• List</button>
       <button type="button" data-command="insertOrderedList">1. List</button>
       <button type="button" data-command="createLink">Link</button>
+      <button type="button" data-command="insertImage">Image</button>
     </div>
-    <div class="rich-editor" data-target="page-content"><?= $page['content'] ?? '' ?></div>
+    <div class="rich-editor" data-target="page-content" contenteditable="true"><?= $page['content'] ?? '' ?></div>
     <textarea name="content" id="page-content" hidden><?= htmlspecialchars($page['content'] ?? '') ?></textarea>
   </label>
     <button class="button" type="submit">Update</button>

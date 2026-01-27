@@ -9,6 +9,7 @@ $hideSidebar = $hideSidebar ?? false;
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= htmlspecialchars($title ?? 'Admin') ?> | <?= htmlspecialchars($appName) ?></title>
+  <meta name="csrf-token" content="<?= htmlspecialchars(\App\Services\Csrf::token()) ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -31,6 +32,7 @@ $hideSidebar = $hideSidebar ?? false;
           <a href="/admin/categories">Categories</a>
           <a href="/admin/pages">Pages</a>
           <a href="/admin/settings">Settings</a>
+          <a href="/admin/blocks">Content Blocks</a>
           <a href="/admin/scripts">Scripts</a>
           <a href="/admin/users">Users</a>
           <a href="/admin/audit">Audit Log</a>

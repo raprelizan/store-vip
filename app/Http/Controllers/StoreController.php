@@ -19,8 +19,9 @@ class StoreController
     {
         $categories = $this->pdo->query('SELECT * FROM categories WHERE is_active = 1 ORDER BY name')->fetchAll();
         $products = $this->pdo->query('SELECT products.*, (SELECT path FROM product_images WHERE product_id = products.id ORDER BY sort_order LIMIT 1) as image_path FROM products WHERE is_active = 1 ORDER BY created_at DESC LIMIT 8')->fetchAll();
+        $blocks = $this->getBlocks('home');
 
-        View::render('store.home', compact('categories', 'products'));
+        View::render('store.home', compact('categories', 'products', 'blocks'));
     }
 
     public function products(): void
@@ -41,8 +42,9 @@ class StoreController
         $images = $images->fetchAll();
 
         $wilayas = $this->pdo->query('SELECT * FROM wilayas WHERE is_enabled = 1 ORDER BY name')->fetchAll();
+        $blocks = $this->getBlocks('product');
 
-        View::render('store.product', compact('product', 'images', 'wilayas'));
+        View::render('store.product', compact('product', 'images', 'wilayas', 'blocks'));
     }
 
     public function order(): void
@@ -104,6 +106,21 @@ class StoreController
         $stmt->execute([$slug]);
         $page = $stmt->fetch();
 
-        View::render('store.page', compact('page'));
+        $blocks = $this->getBlocks('page', $slug);
+        View::render('store.page', compact('page', 'blocks'));
+    }
+
+    private function getBlocks(string $type, ?string $slug = null): array
+    {
+        $sql = 'SELECT * FROM content_blocks WHERE is_active = 1 AND target_type = ?';
+        $params = [$type];
+        if ($type === 'page') {
+            $sql .= ' AND target_slug = ?';
+            $params[] = $slug;
+        }
+        $sql .= ' ORDER BY sort_order ASC, created_at DESC';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
     }
 }

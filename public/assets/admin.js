@@ -50,6 +50,38 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           return;
         }
+        if (command === 'insertImage') {
+          editor.focus();
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = 'image/*';
+          fileInput.addEventListener('change', async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('csrf_token', token);
+
+            try {
+              const response = await fetch('/admin/media/upload', {
+                method: 'POST',
+                body: formData,
+              });
+              const data = await response.json();
+              if (data.path) {
+                document.execCommand('insertImage', false, data.path);
+              } else {
+                window.alert(data.error || 'Upload failed.');
+              }
+            } catch (error) {
+              window.alert('Upload failed.');
+            }
+          });
+          fileInput.click();
+          return;
+        }
         document.execCommand(command, false, null);
       });
     }

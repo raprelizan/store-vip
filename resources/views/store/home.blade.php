@@ -4,8 +4,15 @@ $title = $settings['home_hero_title'] ?? 'Home';
 $customHomeHtml = $settings['home_custom_html'] ?? '';
 $customHomeCss = $settings['home_custom_css'] ?? '';
 $customHomeJs = $settings['home_custom_js'] ?? '';
+$topBlocks = array_filter($blocks ?? [], fn($block) => ($block['position'] ?? 'bottom') === 'top');
+$bottomBlocks = array_filter($blocks ?? [], fn($block) => ($block['position'] ?? 'bottom') === 'bottom');
 ob_start();
 ?>
+<?php foreach ($topBlocks as $block): ?>
+  <section class="section">
+    <?= $block['content'] ?>
+  </section>
+<?php endforeach; ?>
 <section class="hero">
   <div class="hero-card">
     <div>
@@ -61,6 +68,11 @@ ob_start();
     <?= $customHomeHtml ?>
   </section>
 <?php endif; ?>
+<?php foreach ($bottomBlocks as $block): ?>
+  <section class="section">
+    <?= $block['content'] ?>
+  </section>
+<?php endforeach; ?>
 <?php
 $content = ob_get_clean();
 include __DIR__ . '/../layouts/store.blade.php';
