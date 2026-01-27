@@ -27,7 +27,7 @@ class BlockController
         $targetType = trim($_POST['target_type'] ?? 'home');
         $targetSlug = trim($_POST['target_slug'] ?? '') ?: null;
         $position = trim($_POST['position'] ?? 'bottom');
-        $content = trim($_POST['content'] ?? '');
+        $content = \App\Services\HtmlSanitizer::sanitize(trim($_POST['content'] ?? ''));
         $sortOrder = (int)($_POST['sort_order'] ?? 0);
         $isActive = isset($_POST['is_active']) ? 1 : 0;
 
@@ -45,7 +45,7 @@ class BlockController
         $targetType = trim($_POST['target_type'] ?? 'home');
         $targetSlug = trim($_POST['target_slug'] ?? '') ?: null;
         $position = trim($_POST['position'] ?? 'bottom');
-        $content = trim($_POST['content'] ?? '');
+        $content = \App\Services\HtmlSanitizer::sanitize(trim($_POST['content'] ?? ''));
         $sortOrder = (int)($_POST['sort_order'] ?? 0);
         $isActive = isset($_POST['is_active']) ? 1 : 0;
 

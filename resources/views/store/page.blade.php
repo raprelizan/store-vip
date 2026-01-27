@@ -9,14 +9,14 @@ ob_start();
 <?php else: ?>
   <?php foreach ($topBlocks as $block): ?>
     <section class="section">
-      <?= $block['content'] ?>
+      <?= \App\Services\HtmlSanitizer::sanitize($block['content']) ?>
     </section>
   <?php endforeach; ?>
   <h1><?= htmlspecialchars($page['title']) ?></h1>
-  <div class="card"><?= $page['content'] ?></div>
+  <div class="card"><?= \App\Services\HtmlSanitizer::sanitize($page['content']) ?></div>
   <?php foreach ($bottomBlocks as $block): ?>
     <section class="section">
-      <?= $block['content'] ?>
+      <?= \App\Services\HtmlSanitizer::sanitize($block['content']) ?>
     </section>
   <?php endforeach; ?>
 <?php endif; ?>

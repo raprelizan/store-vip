@@ -83,6 +83,11 @@ class SettingsController
         $stmt = $this->pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
         foreach ($fields as $field) {
             $value = trim((string)($_POST[$field] ?? ''));
+            if (in_array($field, ['home_custom_html', 'home_custom_css', 'home_custom_js'], true)) {
+                if ($field === 'home_custom_html') {
+                    $value = \App\Services\HtmlSanitizer::sanitize($value);
+                }
+            }
             $stmt->execute([$field, $value]);
         }
 

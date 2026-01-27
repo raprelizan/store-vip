@@ -10,7 +10,7 @@ ob_start();
 ?>
 <?php foreach ($topBlocks as $block): ?>
   <section class="section">
-    <?= $block['content'] ?>
+    <?= \App\Services\HtmlSanitizer::sanitize($block['content']) ?>
   </section>
 <?php endforeach; ?>
 <section class="hero">
@@ -65,12 +65,12 @@ ob_start();
 </section>
 <?php if (trim($customHomeHtml) !== ''): ?>
   <section class="section">
-    <?= $customHomeHtml ?>
+    <?= \App\Services\HtmlSanitizer::sanitize($customHomeHtml) ?>
   </section>
 <?php endif; ?>
 <?php foreach ($bottomBlocks as $block): ?>
   <section class="section">
-    <?= $block['content'] ?>
+    <?= \App\Services\HtmlSanitizer::sanitize($block['content']) ?>
   </section>
 <?php endforeach; ?>
 <?php

@@ -32,7 +32,7 @@ class ProductController
         $this->guardCsrf();
         $categoryId = (int)($_POST['category_id'] ?? 0) ?: null;
         $name = trim($_POST['name'] ?? '');
-        $description = trim($_POST['description'] ?? '');
+        $description = \App\Services\HtmlSanitizer::sanitize(trim($_POST['description'] ?? ''));
         $price = (float)($_POST['price'] ?? 0);
         $originalPrice = trim($_POST['original_price'] ?? '') !== '' ? (float)$_POST['original_price'] : null;
         $stock = (int)($_POST['stock_quantity'] ?? 0);
@@ -74,7 +74,7 @@ class ProductController
         $id = (int)($_POST['id'] ?? 0);
         $categoryId = (int)($_POST['category_id'] ?? 0) ?: null;
         $name = trim($_POST['name'] ?? '');
-        $description = trim($_POST['description'] ?? '');
+        $description = \App\Services\HtmlSanitizer::sanitize(trim($_POST['description'] ?? ''));
         $price = (float)($_POST['price'] ?? 0);
         $originalPrice = trim($_POST['original_price'] ?? '') !== '' ? (float)$_POST['original_price'] : null;
         $stock = (int)($_POST['stock_quantity'] ?? 0);

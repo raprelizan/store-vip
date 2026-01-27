@@ -30,7 +30,7 @@ class PageController
         $this->guardCsrf();
         $title = trim($_POST['title'] ?? '');
         $slug = trim($_POST['slug'] ?? '');
-        $content = trim($_POST['content'] ?? '');
+        $content = \App\Services\HtmlSanitizer::sanitize(trim($_POST['content'] ?? ''));
         $stmt = $this->pdo->prepare('INSERT INTO pages (title, slug, content, created_at) VALUES (?, ?, ?, NOW())');
         $stmt->execute([$title, $slug, $content]);
         $this->audit('page.create', 'Created page ' . $slug);
@@ -52,7 +52,7 @@ class PageController
         $id = (int)($_POST['id'] ?? 0);
         $title = trim($_POST['title'] ?? '');
         $slug = trim($_POST['slug'] ?? '');
-        $content = trim($_POST['content'] ?? '');
+        $content = \App\Services\HtmlSanitizer::sanitize(trim($_POST['content'] ?? ''));
         $stmt = $this->pdo->prepare('UPDATE pages SET title = ?, slug = ?, content = ? WHERE id = ?');
         $stmt->execute([$title, $slug, $content, $id]);
         $this->audit('page.update', 'Updated page #' . $id);

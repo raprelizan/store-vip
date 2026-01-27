@@ -11,13 +11,13 @@ ob_start();
 <?php else: ?>
   <?php foreach ($topBlocks as $block): ?>
     <section class="section">
-      <?= $block['content'] ?>
+      <?= \App\Services\HtmlSanitizer::sanitize($block['content']) ?>
     </section>
   <?php endforeach; ?>
   <div class="product-detail">
     <div>
       <h1><?= htmlspecialchars($product['name']) ?></h1>
-      <div class="product-description"><?= $product['description'] ?></div>
+      <div class="product-description"><?= \App\Services\HtmlSanitizer::sanitize($product['description']) ?></div>
       <?php if (!empty($images)): ?>
         <?php $featured = $images[0]; ?>
         <div class="product-media">
@@ -69,7 +69,7 @@ ob_start();
   </div>
   <?php foreach ($bottomBlocks as $block): ?>
     <section class="section">
-      <?= $block['content'] ?>
+      <?= \App\Services\HtmlSanitizer::sanitize($block['content']) ?>
     </section>
   <?php endforeach; ?>
 <?php endif; ?>
