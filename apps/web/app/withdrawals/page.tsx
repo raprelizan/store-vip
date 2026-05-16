@@ -1,0 +1,3 @@
+import { AppShell } from '@/components/shell';
+const methods=['Cash','CCP','BaridiMob','Bank transfer','Binance','USDT'];
+export default function Withdrawals(){return <AppShell role="Withdrawals"><section className="grid gap-5 md:grid-cols-3">{methods.map(m=><div className="neon-card" key={m}><h2 className="text-xl font-bold">{m}</h2><p className="mt-2 text-slate-300">Pending / approved / rejected workflow with admin notes.</p><button className="neon-button mt-5">Request</button></div>)}</section><div className="neon-card mt-6"><h2 className="text-xl font-bold">Approval queue</h2><p className="mt-2 text-slate-300">Admins approve, reject, add notes, and generate finance logs.</p></div></AppShell>}

@@ -1,0 +1,3 @@
+import { AppShell } from '@/components/shell';
+import { OrdersTable } from '@/components/dashboard';
+export default function Orders(){return <AppShell role="Order Management"><div className="grid gap-4 md:grid-cols-6">{['New','Locked','Confirmed','Rejected','No answer','Duplicate'].map(x=><button className="neon-button" key={x}>{x}</button>)}</div><OrdersTable/><div className="neon-card mt-6"><h2 className="text-xl font-bold">Notes history</h2><p className="mt-2 text-slate-300">Internal comments, follow-up notes, customer behavior notes, mandatory rejection reasons, and preserved timelines.</p></div></AppShell>}

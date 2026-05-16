@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+body { @apply bg-void text-slate-100 antialiased; }
+.neon-card { @apply rounded-3xl border border-cyan-300/20 bg-white/[0.06] p-6 shadow-neon backdrop-blur-xl; }
+.neon-button { @apply rounded-full border border-cyan-300/40 bg-cyan-300/10 px-5 py-3 font-semibold text-cyan-100 shadow-neon transition hover:-translate-y-0.5 hover:bg-cyan-300/20; }
+.neon-pill { @apply rounded-full border border-purple-300/25 bg-purple-400/10 px-3 py-1 text-xs text-purple-100; }

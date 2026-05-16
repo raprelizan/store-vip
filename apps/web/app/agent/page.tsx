@@ -1,0 +1,3 @@
+import { AppShell } from '@/components/shell';
+import { KpiGrid, OrdersTable, PerformanceCharts } from '@/components/dashboard';
+export default function Agent(){return <AppShell role="Agent"><KpiGrid/><div className="neon-card mt-6"><h2 className="text-xl font-bold">Agent profile</h2><div className="mt-4 grid gap-4 md:grid-cols-4"><p>Confirmed: 846</p><p>Rejected: 162</p><p>Earnings: $2,410</p><p>Pending withdrawals: $480</p></div><div className="mt-4 h-3 rounded-full bg-white/10"><div className="h-3 w-3/4 rounded-full bg-gradient-to-r from-cyan-300 to-purple-400"/></div></div><PerformanceCharts/><OrdersTable/></AppShell>}

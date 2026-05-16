@@ -1,0 +1,2 @@
+import type { Config } from 'tailwindcss';
+export default {content:['./app/**/*.{ts,tsx}','./components/**/*.{ts,tsx}'],theme:{extend:{colors:{void:'#050510',neon:{cyan:'#00f5ff',blue:'#4f46e5',purple:'#a855f7',pink:'#ff2bd6'}},boxShadow:{neon:'0 0 30px rgba(0,245,255,.35)'},backgroundImage:{'cyber-grid':'linear-gradient(rgba(0,245,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,.08) 1px, transparent 1px)'}}},plugins:[]} satisfies Config;
