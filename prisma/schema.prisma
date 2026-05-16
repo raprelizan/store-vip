@@ -1,0 +1,204 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+enum UserStatus { PENDING APPROVED SUSPENDED }
+enum OrderStatus { NEW LOCKED CONFIRMED REJECTED NO_ANSWER WRONG_NUMBER FAKE DUPLICATE FOLLOW_UP }
+enum WithdrawalStatus { PENDING APPROVED REJECTED }
+enum WithdrawalMethod { CASH CCP BARIDIMOB BANK_TRANSFER BINANCE USDT }
+enum NotificationChannel { IN_APP EMAIL }
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  name String
+  avatarUrl String?
+  phone String?
+  emailVerifiedAt DateTime?
+  status UserStatus @default(PENDING)
+  isApproved Boolean @default(false)
+  roleId String
+  role Role @relation(fields: [roleId], references: [id])
+  sessions Session[]
+  assignedOrders Order[] @relation("AssignedOrders")
+  locks OrderLock[]
+  notes OrderNote[]
+  logs ActivityLog[]
+  withdrawals Withdrawal[]
+  achievements UserAchievement[]
+  notifications Notification[]
+  commissions CommissionLedger[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Role {
+  id String @id @default(cuid())
+  name String @unique
+  description String?
+  users User[]
+  permissions RolePermission[]
+  createdAt DateTime @default(now())
+}
+
+model Permission {
+  id String @id @default(cuid())
+  key String @unique
+  label String
+  roles RolePermission[]
+}
+
+model RolePermission {
+  roleId String
+  permissionId String
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@id([roleId, permissionId])
+}
+
+model Store {
+  id String @id @default(cuid())
+  name String
+  apiKey String @unique
+  webhookSecret String
+  isActive Boolean @default(true)
+  orders Order[]
+  settings Setting[]
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id String @id @default(cuid())
+  storeId String
+  store Store @relation(fields: [storeId], references: [id])
+  customerName String
+  phone String
+  address String?
+  wilaya String
+  products Json
+  quantity Int @default(1)
+  price Decimal @db.Decimal(12,2)
+  notes String?
+  source String
+  status OrderStatus @default(NEW)
+  rejectionReason String?
+  assignedAgentId String?
+  assignedAgent User? @relation("AssignedOrders", fields: [assignedAgentId], references: [id])
+  lock OrderLock?
+  orderNotes OrderNote[]
+  commissions CommissionLedger[]
+  processedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, createdAt])
+  @@index([storeId, createdAt])
+}
+
+model OrderLock {
+  id String @id @default(cuid())
+  orderId String @unique
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  agentId String
+  agent User @relation(fields: [agentId], references: [id])
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([expiresAt])
+}
+
+model OrderNote {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  authorId String
+  author User @relation(fields: [authorId], references: [id])
+  body String
+  createdAt DateTime @default(now())
+}
+
+model Withdrawal {
+  id String @id @default(cuid())
+  agentId String
+  agent User @relation(fields: [agentId], references: [id])
+  amount Decimal @db.Decimal(12,2)
+  method WithdrawalMethod
+  status WithdrawalStatus @default(PENDING)
+  adminNote String?
+  decidedAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model CommissionLedger {
+  id String @id @default(cuid())
+  agentId String
+  agent User @relation(fields: [agentId], references: [id])
+  orderId String
+  order Order @relation(fields: [orderId], references: [id])
+  amount Decimal @db.Decimal(12,2)
+  reason String
+  createdAt DateTime @default(now())
+  @@index([agentId, createdAt])
+}
+
+model Achievement {
+  id String @id @default(cuid())
+  key String @unique
+  name String
+  description String
+  threshold Int
+  reward String?
+  users UserAchievement[]
+}
+
+model UserAchievement {
+  userId String
+  achievementId String
+  unlockedAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  @@id([userId, achievementId])
+}
+
+model Notification {
+  id String @id @default(cuid())
+  userId String?
+  user User? @relation(fields: [userId], references: [id])
+  channel NotificationChannel @default(IN_APP)
+  title String
+  body String
+  readAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model ActivityLog {
+  id String @id @default(cuid())
+  userId String?
+  user User? @relation(fields: [userId], references: [id])
+  action String
+  entity String?
+  entityId String?
+  ipAddress String?
+  deviceInfo String?
+  metadata Json?
+  createdAt DateTime @default(now())
+  @@index([action, createdAt])
+}
+
+model Setting {
+  id String @id @default(cuid())
+  storeId String?
+  store Store? @relation(fields: [storeId], references: [id])
+  key String
+  value Json
+  @@unique([storeId, key])
+}
+
+model Session {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String
+  ipAddress String?
+  deviceInfo String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
